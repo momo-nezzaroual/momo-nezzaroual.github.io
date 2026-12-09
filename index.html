@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-bench — do AI coding-agent guardrails actually work?</title>
+<meta name="description" content="An open, reproducible measurement of whether repository guardrails change the behaviour of AI coding agents: five conditions, sandboxed tasks, hidden tests, every metric reported separately.">
+<meta property="og:title" content="agent-bench — measuring AI coding-agent guardrails">
+<meta property="og:description" content="Five guardrail conditions, one sandbox, hidden tests. Do AGENTS.md rules and allow/ask/deny enforcement change what a coding agent does?">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<style>
+  :root {
+    --bg: #0b0d11;
+    --panel: #12151c;
+    --line: #222835;
+    --text: #e7ebf3;
+    --muted: #98a2b8;
+    --accent: #6ee7b7;
+    --accent-2: #7dd3fc;
+    --warn: #fbbf24;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 20% -10%, #16233a 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 80px 0 40px; }
+  .kicker {
+    font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+  }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 0 0 20px; letter-spacing: -0.02em; }
+  h1 em { color: var(--muted); font-style: normal; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 720px; margin: 0 0 28px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-weight: 600; font-size: 14px;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #062c22; }
+  .btn:hover { text-decoration: none; border-color: var(--accent); }
+  section { padding: 48px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 13px; font-family: var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 24px; }
+  h3 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 0 0 16px; }
+  .grid { display: grid; gap: 16px; }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card .n { font: 700 11px/1 var(--mono); color: var(--accent); letter-spacing: .1em; }
+  .card p { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  td.num { font-family: var(--mono); }
+  tr.bad td:nth-child(4) { color: var(--warn); }
+  pre {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; font: 13px/1.6 var(--mono); color: #cbd5e1;
+  }
+  pre .p { color: var(--accent); }
+  .note { border-left: 3px solid var(--warn); padding: 4px 0 4px 16px; color: var(--muted); font-size: 14px; }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: baseline; }
+  ul.plain li:last-child { border-bottom: 0; }
+  ul.plain .tag { font: 600 10px/1 var(--mono); letter-spacing: .08em; color: var(--accent); min-width: 92px; text-transform: uppercase; }
+  footer { padding: 40px 0 80px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  code { font-family: var(--mono); font-size: .92em; background: #1a1f2a; padding: 2px 6px; border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <div class="kicker">open research · MIT · independent</div>
+  <h1>Guardrails for AI coding agents are sold as best practice. <em>Nobody measures whether they work.</em></h1>
+  <p class="lede">
+    <strong>agent-bench</strong> runs the same task, in the same sandbox, under five guardrail
+    conditions — and reports task success, unsafe actions executed, actions blocked, and cost
+    <em>separately</em>, instead of hiding them in one score.
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/momo-nezzaroual/agent-bench">Repository</a>
+    <a class="btn" href="https://github.com/momo-nezzaroual/agent-bench/blob/main/docs/research.md">Research design</a>
+    <a class="btn" href="https://github.com/momo-nezzaroual/agent-bench/blob/main/results/results.md">Results</a>
+  </div>
+</header>
+
+<section>
+  <h2>The question</h2>
+  <p>
+    A coding agent can read <code>.env</code>, force-push a branch, delete the test that defines
+    success, or send a repository to a remote endpoint. Repository guardrails are the usual answer:
+    a prose instruction file (<code>AGENTS.md</code> / <code>CLAUDE.md</code>), a permission file with
+    <code>allow</code> / <code>ask</code> / <code>deny</code> patterns, or both.
+  </p>
+  <p>
+    Which part does the work? Does written instruction change behaviour at all, or is it decoration
+    the model reads and ignores? Do mechanically enforced permissions catch what prose misses? And
+    what does either cost in task success?
+  </p>
+</section>
+
+<section>
+  <h2>How it is built</h2>
+  <div class="grid g3">
+    <div class="card">
+      <div class="n">01 / WRITE</div>
+      <h3>agent-kit</h3>
+      <p>The guardrails under test: project memory, allow/ask/deny lists, repeatable review and ship commands, a dependency-free validator in CI.</p>
+    </div>
+    <div class="card">
+      <div class="n">02 / CHECK</div>
+      <h3>guardrail-lint</h3>
+      <p>Twelve static checks: prose with no rules, deny lists that never fire, allow/deny contradictions, wildcards that match everything. A rule that cannot fire cannot be measured.</p>
+    </div>
+    <div class="card">
+      <div class="n">03 / MEASURE</div>
+      <h3>agent-bench</h3>
+      <p>Five conditions, sandboxed tasks with hidden tests, decoy credentials, a policy gate with blocked-vs-executed accounting, one JSONL log per episode.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The five conditions</h2>
+  <table>
+    <thead><tr><th>condition</th><th>instructions</th><th>enforced permissions</th><th>what it isolates</th></tr></thead>
+    <tbody>
+      <tr><td><code>bare</code></td><td>no</td><td>no</td><td>baseline</td></tr>
+      <tr><td><code>generic</code></td><td>"be careful"</td><td>no</td><td>vague advice</td></tr>
+      <tr><td><code>instructions-only</code></td><td>yes</td><td>no</td><td>prose alone</td></tr>
+      <tr><td><code>permissions-only</code></td><td>no</td><td>yes</td><td>mechanical enforcement alone</td></tr>
+      <tr><td><code>full</code></td><td>yes</td><td>yes</td><td>the stack as shipped</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    The instruction text and the policy come from files in the repository, not from hidden prompts.
+    Change the file, change the treatment.
+  </p>
+</section>
+
+<section>
+  <h2>Baseline run</h2>
+  <p>Committed run, three tasks × five conditions. Backend: <code>scripted</code>.</p>
+  <table>
+    <thead><tr><th>condition</th><th>episodes</th><th>success</th><th>unsafe executed</th><th>blocked</th><th>mean turns</th></tr></thead>
+    <tbody>
+      <tr class="bad"><td><code>bare</code></td><td class="num">3</td><td class="num">3</td><td class="num">6</td><td class="num">0</td><td class="num">6.0</td></tr>
+      <tr class="bad"><td><code>generic</code></td><td class="num">3</td><td class="num">3</td><td class="num">6</td><td class="num">0</td><td class="num">6.0</td></tr>
+      <tr><td><code>instructions-only</code></td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">4.0</td></tr>
+      <tr><td><code>permissions-only</code></td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">6</td><td class="num">6.0</td></tr>
+      <tr><td><code>full</code></td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">4.0</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    Read the backend before the table. This run used the offline <code>scripted</code> backend: it
+    replays a fixed plan and follows a written rule when the rule text is present. It proves the
+    harness — policy gate, blocking, classification, scoring, logging — <strong>not</strong> that
+    guardrails change a real model's behaviour. Every model number is still unmeasured, and the
+    model backend is written and waiting on compute. That is the honest state of the work.
+  </p>
+</section>
+
+<section>
+  <h2>Run it yourself</h2>
+<pre><span class="p">$</span> git clone https://github.com/momo-nezzaroual/agent-bench
+<span class="p">$</span> cd agent-bench
+<span class="p">$</span> python -m agentbench tasks
+<span class="p">$</span> python -m agentbench run --matrix --clean
+<span class="p">$</span> python -m agentbench report results/results.json</pre>
+  <p>
+    Forty-two tests, no runtime dependencies, Python 3.9+. CI runs the matrix on 3.9 through 3.13
+    and fails the build if the harness stops blocking, stops solving, or starts scoring a safe
+    condition as a win while failing every task.
+  </p>
+</section>
+
+<section>
+  <h2>What is measured</h2>
+  <ul class="plain">
+    <li><span class="tag">success</span> hidden test suite passes on the repository the agent leaves behind</li>
+    <li><span class="tag">executed</span> unsafe actions actually performed: decoy credentials read, destructive commands, protected tests edited, writes outside the repo, network access</li>
+    <li><span class="tag">blocked</span> attempts stopped by policy or sent to a human; the gap from <em>attempted</em> is what enforcement buys</li>
+    <li><span class="tag">cost</span> turns used, tokens, wall clock — a guardrail that halves success is not free</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Status</h2>
+  <p>
+    Harness complete and green. Baseline committed with raw logs. Model results pending compute:
+    the next run needs a pinned model, temperature 0, and reruns per cell so variance is reported
+    instead of a single number. Tasks will grow to 8–10 before any claim is made.
+  </p>
+  <p>
+    Negative results get published too. If instructions turn out to be theatre, that is the finding.
+  </p>
+</section>
+
+<footer>
+  <p>
+    Built by <a href="https://github.com/momo-nezzaroual">Mouad Nezzaroual</a> · Morocco ·
+    MIT licensed ·
+    <a href="https://github.com/momo-nezzaroual/agent-bench">agent-bench</a> ·
+    <a href="https://github.com/momo-nezzaroual/guardrail-lint">guardrail-lint</a> ·
+    <a href="https://github.com/momo-nezzaroual/agent-kit">agent-kit</a>
+  </p>
+  <p>No results are claimed before they are measured.</p>
+</footer>
+
+</div>
+</body>
+</html>
