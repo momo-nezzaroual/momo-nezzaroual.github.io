@@ -224,9 +224,21 @@
   ul.issues .num { font: 600 12px/1 var(--mono); color: var(--muted); min-width: 34px; }
   ul.issues a { color: var(--text); }
 
-  footer { padding: 36px 0 64px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
-  footer p { margin: 0; }
+  footer { padding: 44px 0 64px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 28px; }
+  footer .who { margin: 0; }
+  footer .who .brand { font-size: 15px; }
+  footer .who .name { color: var(--text); font-weight: 700; font-size: 17px; letter-spacing: -.01em; margin: 14px 0 4px; }
+  footer .who .role { margin: 0 0 4px; }
+  footer .who .loc { margin: 0; font-size: 13px; }
+  footer h4 { font: 600 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 2px 0 12px; }
+  footer ul { list-style: none; margin: 0; padding: 0; }
+  footer ul li { margin: 0 0 8px; }
+  footer ul a { color: var(--text); font-size: 14px; }
+  footer ul a:hover { color: var(--sky); }
+  footer .base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; padding-top: 22px; border-top: 1px solid var(--line); font-size: 13px; }
+  footer .base p { margin: 0; }
+  @media (max-width: 760px) { footer .wrap { grid-template-columns: repeat(2, 1fr); } footer .who { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -631,12 +643,43 @@ harden_parse           full               <span class="g">pass</span>  turns=4  
 
 <footer>
   <div class="wrap">
-    <p>
-      agent-bench · MIT licence ·
-      <a href="https://github.com/momo-nezzaroual">Mouad Nezzaroual</a> ·
-      <a href="https://github.com/momo-nezzaroual/agent-bench">GitHub</a>
-    </p>
-    <p>No result is claimed before it is measured.</p>
+    <div class="who">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="8" y="17" width="4" height="7" rx="1" fill="#f87171"/><rect x="14" y="12" width="4" height="12" rx="1" fill="#fbbf24"/><rect x="20" y="7" width="4" height="17" rx="1" fill="#34d399"/></svg>
+        agent-bench
+      </a>
+      <p class="name">Mouad Nezzaroual</p>
+      <p class="role">Independent researcher and software engineer</p>
+      <p class="loc">Casablanca, Morocco</p>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <ul>
+        <li><a href="https://github.com/momo-nezzaroual/agent-bench">agent-bench</a></li>
+        <li><a href="https://github.com/momo-nezzaroual/guardrail-lint">guardrail-lint</a></li>
+        <li><a href="https://github.com/momo-nezzaroual/agent-kit">agent-kit</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Evidence</h4>
+      <ul>
+        <li><a href="https://github.com/momo-nezzaroual/agent-bench/blob/main/docs/research.md">Research design</a></li>
+        <li><a href="https://github.com/momo-nezzaroual/agent-bench/blob/main/results/results.md">Results</a></li>
+        <li><a href="https://github.com/momo-nezzaroual/agent-bench/tree/main/results/logs">Episode logs</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Author</h4>
+      <ul>
+        <li><a href="https://github.com/momo-nezzaroual">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/mouad-nezzaroual">LinkedIn</a></li>
+        <li><a href="https://agent-bench.netlify.app">agent-bench.netlify.app</a></li>
+      </ul>
+    </div>
+    <div class="base">
+      <p>© 2026 Mouad Nezzaroual · MIT licence</p>
+      <p>No result is claimed before it is measured.</p>
+    </div>
   </div>
 </footer>
 
