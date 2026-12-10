@@ -4,7 +4,11 @@ The project site for [agent-bench](https://github.com/momo-nezzaroual/agent-benc
 benchmark for AI coding-agent guardrails.
 
 One static HTML file with inline CSS and JavaScript. No build step, no dependencies, no tracking.
-Published with GitHub Pages: <https://momo-nezzaroual.github.io>
+
+Published twice, same file:
+
+- <https://agent-bench.netlify.app> (Netlify, the address used in the READMEs)
+- <https://momo-nezzaroual.github.io> (GitHub Pages, straight from this repository)
 
 ## What is on the page
 
